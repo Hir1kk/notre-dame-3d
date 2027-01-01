@@ -211,8 +211,8 @@ async function boot() {
     });
     return box;
   }
-  function fitPose(box, dir, pad = 1.12) {
-    const t = box.getCenter(new THREE.Vector3()), f = dir.clone().negate();
+  function fitPose(box, dir, pad = 1.12, at) {
+    const t = at || box.getCenter(new THREE.Vector3()), f = dir.clone().negate();
     const r = new THREE.Vector3().crossVectors(f, Math.abs(f.y) > 0.999 ? new THREE.Vector3(0, 0, -1) : new THREE.Vector3(0, 1, 0)).normalize(), u = new THREE.Vector3().crossVectors(r, f);
     const tv = Math.tan((camera.fov * D) / 2), th = tv * camera.aspect; let dist = 0;
     for (let k = 0; k < 8; k++) {
@@ -221,6 +221,16 @@ async function boot() {
     }
     return { pos: t.clone().addScaledVector(dir, Math.max(dist * pad, 420)), tgt: t };
   }
+  // центр вращения переезжает на новые детали кадра, чтобы место сборки было посередине экрана
+  const centerOf = (f, fl) => bounds(f.nw.length ? f.nw : f.vis, fl).getCenter(new THREE.Vector3());
+  function stepPose(f, dir, fl) {
+    const box = bounds(f.vis, fl), c = centerOf(f, fl), whole = fitPose(box, dir), around = fitPose(box, dir, 1.04, c);
+    // отъезжаем, чтобы собранное осталось в кадре, но не дальше чем на 30% от обычного
+    const d = Math.min(around.pos.distanceTo(c), whole.pos.distanceTo(whole.tgt) * 1.3);
+    return { pos: c.clone().addScaledVector(dir, d), tgt: c };
+  }
+  // свой угол и масштаб сохраняются, меняется только центр
+  const recenter = (pos, tgt, c) => ({ pos: pos.clone().sub(tgt).add(c), tgt: c });
   const views = new Map(); let ctx = null, rkey = null, touched = false;
   controls.addEventListener('start', () => { touched = true; camAnim = null; });
   controls.addEventListener('change', () => { dirty = true; });
@@ -235,8 +245,9 @@ async function boot() {
     if (ctx !== null) views.set(ctx, { pos: camera.position.clone(), tgt: controls.target.clone(), rkey, touched, fl: flipped });
     const same = key === ctx && rk === rkey, was = views.get(key);
     const fl = o.fl; if (fl !== flipped) { flipped = fl; flip.rotation.z = fl ? Math.PI : 0; }
-    if (!same && was && was.touched && was.rkey === rk) { touched = true; flyTo(was, true); }
-    else if (!same || !touched) { touched = false; flyTo(fitPose(bounds(f.vis, fl), o.dir), instant || key !== ctx); }
+    if (!same && was && was.touched && was.rkey === rk) { touched = true; flyTo(recenter(was.pos, was.tgt, centerOf(f, fl)), true); }
+    else if (same && touched) flyTo(recenter(camera.position, controls.target, centerOf(f, fl)), instant);
+    else { touched = false; flyTo(stepPose(f, o.dir, fl), instant || key !== ctx); }
     ctx = key; rkey = rk; light(bounds(f.vis, fl));
   }
 
@@ -361,7 +372,7 @@ async function boot() {
     const w = stage.clientWidth, hh = stage.clientHeight; if (!w || !hh) return;
     renderer.setSize(w, hh); camera.aspect = w / hh; camera.updateProjectionMatrix();
     const pr = renderer.getPixelRatio(); rt.setSize(w * pr, hh * pr); quad.material.uniforms.px.value.set(1 / (w * pr), 1 / (hh * pr)); quad.material.uniforms.r.value = 1.9 * pr;
-    if (cur >= 0 && !touched) { const f = frames[cur], o = orient(f.rot); flyTo(fitPose(bounds(f.vis, o.fl), o.dir), true); }
+    if (cur >= 0 && !touched) { const f = frames[cur], o = orient(f.rot); flyTo(stepPose(f, o.dir, o.fl), true); }
     dirty = true;
   }
   new ResizeObserver(size).observe(stage);
@@ -382,7 +393,7 @@ async function boot() {
   const q = new URLSearchParams(location.hash.slice(1)).get('step');
   go(q ? first[Math.min(LAST, Math.max(1, +q || 1))] : Math.min(+store.get('frame') || 0, frames.length - 1), true);
   document.body.classList.add('ready');
-  window.__nd = { go, frames, first, cur: () => cur, info: () => renderer.info.render, draw };
+  window.__nd = { view: () => [controls.target.toArray(), camera.position.clone().sub(controls.target).toArray()], go, frames, first, cur: () => cur, info: () => renderer.info.render, draw };
 }
 
 boot().catch((e) => { console.error(e); $('load').textContent = 'Не удалось запустить 3D. Откройте файл в свежей версии Chrome, Edge, Firefox или Safari и проверьте, что в браузере включено аппаратное ускорение.'; });
