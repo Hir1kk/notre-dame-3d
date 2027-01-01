@@ -70,12 +70,18 @@ footer { grid-area:foot; display:flex; align-items:center; gap:28px; padding:6px
 #range::-moz-range-track { height:4px; border-radius:2px; background:linear-gradient(90deg,var(--acc) var(--fill),#4b545c 0); }
 #range::-webkit-slider-thumb { appearance:none; width:18px; height:18px; margin-top:-7px; border-radius:50%; background:var(--on); border:5px solid var(--acc); }
 #range::-moz-range-thumb { width:8px; height:8px; border-radius:50%; background:var(--on); border:5px solid var(--acc); }
-#eras { display:flex; gap:4px; } #eras button:last-child { flex-shrink:0; min-width:52px; padding:4px; text-align:right; }
-#eras button { flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left; padding:4px 8px; border-radius:6px; font-size:13px; color:var(--soft); }
+.dot { position:absolute; top:50%; left:calc(9px + var(--p)*(100% - 18px)); translate:-50% -50%; width:28px; height:28px; display:grid; place-items:center; padding:0; border-radius:50%; }
+.dot::before { content:""; width:12px; height:12px; border-radius:50%; background:var(--bg2); border:3px solid #6b757e; }
+.dot.done::before { background:var(--acc); border-color:var(--acc); }
+.dot:hover::before { scale:1.35; }
+.dot.here { pointer-events:none; } .dot.here::before { visibility:hidden; }
+#eras { position:relative; height:28px; }
+#eras button { position:absolute; left:calc(var(--p)*(100% - 18px)); white-space:nowrap; padding:4px 9px; border-radius:6px; font-size:13px; color:var(--soft); }
+#eras button:last-child { left:auto; right:0; }
 #eras button:hover { background:var(--card); } #eras [aria-current] { color:var(--ink); font-weight:600; }
 #live { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 
-@media (max-width:1180px) { footer { gap:16px; } #eras { display:none; } #era { display:block; margin-left:9px; } }
+@media (max-width:1300px) { footer { gap:16px; } #eras { display:none; } #era { display:block; margin-left:9px; } }
 @media (max-width:760px), (max-aspect-ratio:1/1) {
   body { grid-template:"side" auto "stage" minmax(0,1fr) "foot" auto / minmax(0,1fr); }
   .head { padding:10px 16px 6px; } #stepno { font-size:30px; } h1 { font-size:17px; margin-top:4px; } #note { font-size:13.5px; margin-top:2px; }

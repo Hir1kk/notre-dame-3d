@@ -320,13 +320,16 @@ async function boot() {
     const e = eraOf(s); $('era').textContent = `${e.t}, ${e.y}`; $('range').value = s; $('range').setAttribute('aria-valuetext', `Шаг ${s}, ${e.t}`);
     $('track').style.setProperty('--k', (s - 1) / (LAST - 1));
     eras.forEach((b, i) => { if (ERAS[i] === e) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    dots.forEach((d, i) => { d.classList.toggle('done', s >= ERAS[i].s); d.classList.toggle('here', s === ERAS[i].s); });
     $('live').textContent = `Шаг ${s}. ${title}.`;
   }
   $('all').addEventListener('toggle', () => { if ($('all').open && !$('alllist').childElementCount) $('alllist').append(...M.tot[frames[cur].s - 1].map((x) => partTile(x, false))); });
 
   // ---------- шкала ----------
-  const eras = ERAS.map((e, i) => { const b = h('button', null, e.t); b.type = 'button'; b.style.flexGrow = (ERAS[i + 1]?.s || LAST + 1) - e.s; b.title = `${e.t}, ${e.y}, с шага ${e.s}`; b.addEventListener('click', () => go(first[e.s])); return b; });
-  $('eras').append(...eras);
+  const pos = (s) => (s - 1) / (LAST - 1);
+  const eraButton = (e, cls, text) => { const b = h('button', cls, text); b.type = 'button'; b.style.setProperty('--p', pos(e.s)); b.title = `${e.t}, ${e.y}, с шага ${e.s}`; b.setAttribute('aria-label', b.title); b.addEventListener('click', () => go(first[e.s])); return b; };
+  const eras = ERAS.map((e) => eraButton(e, null, e.t)), dots = ERAS.map((e) => eraButton(e, 'dot'));
+  $('eras').append(...eras); $('track').append(...dots);
   $('range').addEventListener('input', (e) => go(first[+e.target.value]));
   // ---------- навигация ----------
   function go(i, instant) {
