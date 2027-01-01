@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#16191c">
+<meta name="description" content="Пошаговая 3D-инструкция по сборке Нотр-Дама: 393 шага, 4381 деталь, модель можно крутить на каждом шаге.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Нотр-Дам, 3D-инструкция</title>
+<style>
+/*FONTS*/
+:root { color-scheme:dark; --bg:#2c3238; --bg2:#1d2125; --card:#191c20; --ink:#eceff1; --soft:#a0aab2; --line:#2b3035; --tint:#262b30; --acc:#8ab8ff; --acch:#a9cbff; --on:#0e1a2b; --acct:#233248; }
+* { box-sizing:border-box; margin:0; }
+[hidden] { display:none !important; }
+html,body { height:100%; }
+body { font:400 15px/1.45 "Golos Text Variable",system-ui,sans-serif; color:var(--ink); background:radial-gradient(120% 90% at 62% 38%,#434b53 0,var(--bg) 55%,var(--bg2) 100%); height:100dvh; overflow:hidden; display:grid; grid-template:"side stage" minmax(0,1fr) "side foot" auto / 372px minmax(0,1fr); }
+button,input { font:inherit; color:inherit; }
+button { cursor:pointer; border:0; background:none; touch-action:manipulation; }
+button:disabled { cursor:default; }
+:focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
+
+#side { grid-area:side; background:var(--card); display:flex; flex-direction:column; min-height:0; }
+.head { padding:22px 24px 14px; }
+#stepform { display:flex; align-items:baseline; gap:6px; color:var(--soft); white-space:nowrap; }
+#stepno { box-sizing:content-box; width:3ch; padding:0 3px; border:0; border-radius:6px; background:none; font-size:40px; font-weight:500; line-height:1; letter-spacing:-.03em; color:var(--ink); font-variant-numeric:tabular-nums; appearance:textfield; }
+#stepno:hover { background:var(--tint); }
+#stepno::-webkit-inner-spin-button { display:none; }
+h1 { font-size:20px; line-height:1.25; font-weight:600; margin-top:14px; text-wrap:balance; }
+#sub { color:var(--soft); margin-top:2px; }
+#note { margin-top:6px; color:var(--soft); text-wrap:pretty; }
+.scroll { flex:1; overflow:auto; min-height:0; padding:0 14px 20px; overscroll-behavior:contain; }
+ul { list-style:none; padding:0; }
+.tile .main { width:100%; }
+.tile + .tile { border-top:1px solid var(--line); }
+.tile .main { display:grid; grid-template-columns:66px 40px minmax(0,1fr); align-items:center; text-align:left; gap:6px; padding:6px 4px; border-radius:10px; }
+.tile img { width:66px; height:66px; background:#454e57; border-radius:8px; }
+.tile strong { font-size:17px; font-weight:600; font-variant-numeric:tabular-nums; }
+.nm,.cl { display:block; font-size:13.5px; line-height:1.3; }
+.cl { color:var(--soft); }
+.tile .main:not(:disabled):hover { background:var(--tint); }
+.tile .main.on { background:var(--acct); }
+details { margin-top:10px; border-top:1px solid var(--line); padding:8px 4px 0; }
+summary { cursor:pointer; padding:6px 0; font-weight:550; font-size:14px; }
+details .tile img { width:46px; height:46px; } details .tile .main { grid-template-columns:46px 36px minmax(0,1fr); padding:2px 0; } details .tile strong { font-size:15px; }
+#page,#by { margin:12px 4px 0; color:var(--soft); font-size:13px; } #by { font-size:12px; }
+
+#stage { grid-area:stage; position:relative; min-width:0; min-height:0; overflow:hidden; }
+#stage canvas { position:absolute; inset:0; display:block; touch-action:none; cursor:grab; }
+#stage canvas:active { cursor:grabbing; }
+.tools { position:absolute; top:18px; right:20px; display:flex; gap:2px; background:var(--card); border-radius:12px; padding:4px; }
+.tools button { padding:0 14px; min-height:38px; border-radius:8px; font-size:14px; }
+.tools button:hover { background:var(--tint); }
+.tools [aria-pressed=true] { background:var(--acct); color:var(--acc); }
+#load { position:absolute; inset:0; display:grid; place-items:center; padding:24px; text-align:center; color:var(--soft); }
+.ready #load { display:none; }
+
+footer { grid-area:foot; display:flex; align-items:center; gap:28px; padding:6px 24px calc(20px + env(safe-area-inset-bottom)); }
+.nav { display:flex; gap:8px; flex:none; order:2; }
+.nav button { min-height:48px; border-radius:12px; background:var(--card); padding:0 20px; font-weight:550; }
+.nav button:hover:not(:disabled) { background:var(--tint); }
+.nav button:disabled { opacity:.45; }
+.nav #next { background:var(--acc); color:var(--on); min-width:128px; } .nav #next:hover:not(:disabled) { background:var(--acch); }
+.line { flex:1; min-width:0; }
+#era { display:none; font-size:13px; color:var(--soft); }
+#track { position:relative; }
+#range { appearance:none; width:100%; height:28px; display:block; background:none; cursor:pointer; margin:0; --fill:calc(9px + var(--k)*(100% - 18px)); }
+#range::-webkit-slider-runnable-track { height:4px; border-radius:2px; background:linear-gradient(90deg,var(--acc) var(--fill),#4b545c 0); }
+#range::-moz-range-track { height:4px; border-radius:2px; background:linear-gradient(90deg,var(--acc) var(--fill),#4b545c 0); }
+#range::-webkit-slider-thumb { appearance:none; width:18px; height:18px; margin-top:-7px; border-radius:50%; background:var(--on); border:5px solid var(--acc); }
+#range::-moz-range-thumb { width:8px; height:8px; border-radius:50%; background:var(--on); border:5px solid var(--acc); }
+#eras { display:flex; gap:4px; } #eras button:last-child { flex-shrink:0; min-width:52px; padding:4px; text-align:right; }
+#eras button { flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left; padding:4px 8px; border-radius:6px; font-size:13px; color:var(--soft); }
+#eras button:hover { background:var(--card); } #eras [aria-current] { color:var(--ink); font-weight:600; }
+#live { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+
+@media (max-width:1180px) { footer { gap:16px; } #eras { display:none; } #era { display:block; margin-left:9px; } }
+@media (max-width:760px), (max-aspect-ratio:1/1) {
+  body { grid-template:"side" auto "stage" minmax(0,1fr) "foot" auto / minmax(0,1fr); }
+  .head { padding:10px 16px 6px; } #stepno { font-size:30px; } h1 { font-size:17px; margin-top:4px; } #note { font-size:13.5px; margin-top:2px; }
+  .scroll { padding:0 10px 8px; flex:none; max-height:32dvh; }
+  #parts { display:flex; overflow-x:auto; align-items:start; gap:6px; } #parts .tile { flex:none; width:172px; border:0; } #parts .tile .main { grid-template-columns:54px 1fr; grid-template-rows:auto auto; gap:0 6px; padding:4px; }
+  #parts .tile img { width:54px; height:54px; grid-row:span 2; } #parts .tile strong { align-self:end; } #parts .tile .tx { align-self:start; } #parts .nm,#parts .cl { font-size:12px; line-height:1.2; }
+  #all,#page,#by { display:none; }
+  .tools { top:8px; right:8px; } .tools button { padding:0 10px; font-size:13px; }
+  footer { flex-direction:column; align-items:stretch; gap:6px; padding:0 14px calc(12px + env(safe-area-inset-bottom)); } .nav button { flex:1; }
+}
+</style>
+</head>
+<body>
+<aside id="side" aria-label="Текущий шаг">
+  <div class="head">
+    <form id="stepform"><label for="stepno">Шаг</label><input id="stepno" type="number" inputmode="numeric" min="1" max="393" value="1"><span>из 393</span></form>
+    <h1 id="title"></h1><p id="sub"></p><p id="note"></p>
+  </div>
+  <div class="scroll">
+    <ul id="parts"></ul>
+    <details id="all"><summary id="allsum"></summary><ul id="alllist"></ul></details>
+    <p id="page"></p>
+    <p id="by">3D-модель: N. W. Perry, библиотека деталей LDraw, CC BY 4.0. Неофициальная инструкция, не связана с LEGO Group.</p>
+  </div>
+</aside>
+<main id="stage">
+  <p id="load">Раскладываем 4381 деталь…</p>
+  <div class="tools">
+    <button id="dim" type="button" aria-pressed="false">Приглушить</button>
+    <button id="focus" type="button">К деталям</button>
+    <button id="reset" type="button">Весь вид</button>
+  </div>
+</main>
+<footer>
+  <div class="nav"><button id="prev" type="button" title="← (Shift + ← на целый шаг)">Назад</button><button id="next" type="button" title="→ (Shift + → на целый шаг)">Дальше</button></div>
+  <div class="line"><p id="era"></p><div id="track"><input id="range" type="range" min="1" max="393" value="1" aria-label="Шаг сборки"></div><div id="eras"></div></div>
+</footer>
+<div id="live" aria-live="polite"></div>
+<script type="text/plain" id="model-json">/*JSON*/</script>
+<script type="text/plain" id="model-bin">/*BIN*/</script>
+<script>/*JS*/</script>
+</body>
+</html>
